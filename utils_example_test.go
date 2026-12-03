@@ -30,6 +30,27 @@ func ExampleFallback() {
 	// []
 }
 
+func ExampleSliceConvert() {
+	numbers := []int{1, 2, 3}
+
+	// With a converter, a new slice is allocated and the input is unchanged.
+	squares := wtype.SliceConvert(numbers, func(v int) int {
+		return v * v
+	})
+	fmt.Println(squares)
+
+	// A nil converter reinterprets the slice without copying. The element
+	// types must have the same memory layout.
+	type userID int
+	ids := []userID{4, 5, 6}
+	raw := wtype.SliceConvert[userID, int](ids, nil)
+	fmt.Println(raw)
+
+	// output:
+	// [1 4 9]
+	// [4 5 6]
+}
+
 func ExampleSliceConvert2() {
 	var data []int
 	for i := range 10 {
@@ -45,8 +66,16 @@ func ExampleSliceConvert2() {
 
 	fmt.Println(result)
 
+	// A nil converter reinterprets the slice without filtering or copying.
+	// The element types must have the same memory layout.
+	type userID int
+	ids := []userID{4, 5, 6}
+	raw := wtype.SliceConvert2[userID, int](ids, nil)
+	fmt.Println(raw)
+
 	// output:
 	// [0 2 4 6 8]
+	// [4 5 6]
 }
 
 func ExampleAssert() {

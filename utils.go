@@ -224,19 +224,39 @@ func ByteToString(b []byte) string {
 	return *(*string)(unsafe.Pointer(&b))
 }
 
-// SliceConvert converts a slice of type T to a slice of type K
+// SliceConvert converts a slice of type T to a slice of type K.
+//
+// When f is not nil, each element of s is passed through f and stored in a
+// newly allocated slice; s itself is not modified.
+//
+// When f is nil, SliceConvert returns a zero-copy view of s as []K without
+// allocating or copying. T and K must have an identical memory layout (the
+// same element size, alignment, and pointer structure); otherwise the result
+// is undefined and may cause memory corruption. The returned slice shares its
+// backing array with s, so writes through either slice are visible through
+// the other.
 func SliceConvert[T, K any](s []T, f func(T) K) []K {
-	ret := make([]K, 0, len(s))
-	for _, v := range s {
-		ret = append(ret, f(v))
+	if f == nil {
+		return *(*[]K)(unsafe.Pointer(&s))
+	}
+	ret := make([]K, len(s))
+	for i, v := range s {
+		ret[i] = f(v)
 	}
 	return ret
 }
 
-// SliceConvert2 converts a slice of type T to a slice of type K
+// SliceConvert2 converts a slice of type T to a slice of type K, passing the
+// index and value of each element to f. When f returns false, the element is
+// skipped.
 //
-//	If the function returns false, the element will be skipped.
+// When f is nil, SliceConvert2 behaves like SliceConvert with a nil converter
+// and returns a zero-copy view of s as []K. T and K must then have an identical
+// memory layout; see SliceConvert for details.
 func SliceConvert2[T, K any](s []T, f func(int, T) (K, bool)) []K {
+	if f == nil {
+		return SliceConvert[T, K](s, nil)
+	}
 	result := make([]K, 0, len(s))
 	for i, v := range s {
 		data, ok := f(i, v)

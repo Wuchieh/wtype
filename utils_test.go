@@ -187,6 +187,117 @@ func TestSliceToMap(t *testing.T) {
 	}
 }
 
+func TestSliceConvert(t *testing.T) {
+	t.Run("converter", func(t *testing.T) {
+		s := []int{1, 2, 3}
+		got := wtype.SliceConvert(s, strconv.Itoa)
+
+		if !slices.Equal(got, []string{"1", "2", "3"}) {
+			t.Fatalf("SliceConvert error: got %v", got)
+		}
+
+		// The result must be independent of the input slice.
+		s[0] = 100
+		if got[0] != "1" {
+			t.Error("SliceConvert error: result aliases input")
+		}
+	})
+
+	t.Run("nil converter", func(t *testing.T) {
+		type userID int
+
+		s := []userID{1, 2, 3}
+		got := wtype.SliceConvert[userID, int](s, nil)
+
+		if !slices.Equal(got, []int{1, 2, 3}) {
+			t.Fatalf("SliceConvert error: got %v", got)
+		}
+
+		// A nil converter reinterprets the slice header, so the backing array
+		// is shared instead of copied.
+		if unsafe.Pointer(unsafe.SliceData(got)) != unsafe.Pointer(unsafe.SliceData(s)) {
+			t.Error("SliceConvert error: nil converter should not copy")
+		}
+
+		if len(got) != len(s) || cap(got) != cap(s) {
+			t.Error("SliceConvert error: len or cap changed")
+		}
+
+		s[0] = 42
+		if got[0] != 42 {
+			t.Error("SliceConvert error: backing array is not shared")
+		}
+	})
+
+	t.Run("empty", func(t *testing.T) {
+		if got := wtype.SliceConvert([]int{}, strconv.Itoa); got == nil || len(got) != 0 {
+			t.Errorf("SliceConvert error: empty input returned %#v", got)
+		}
+
+		if got := wtype.SliceConvert[int, int](nil, nil); got != nil {
+			t.Errorf("SliceConvert error: nil input with nil converter returned %#v", got)
+		}
+	})
+}
+
+func TestSliceConvert2(t *testing.T) {
+	t.Run("converter", func(t *testing.T) {
+		s := []int{0, 1, 2, 3, 4}
+		got := wtype.SliceConvert2(s, func(i, v int) (string, bool) {
+			if v%2 != 0 {
+				return "", false
+			}
+			return strconv.Itoa(i) + ":" + strconv.Itoa(v), true
+		})
+
+		if !slices.Equal(got, []string{"0:0", "2:2", "4:4"}) {
+			t.Fatalf("SliceConvert2 error: got %v", got)
+		}
+
+		// The result must be independent of the input slice.
+		s[0] = 100
+		if got[0] != "0:0" {
+			t.Error("SliceConvert2 error: result aliases input")
+		}
+	})
+
+	t.Run("nil converter", func(t *testing.T) {
+		type userID int
+
+		s := []userID{1, 2, 3}
+		got := wtype.SliceConvert2[userID, int](s, nil)
+
+		if !slices.Equal(got, []int{1, 2, 3}) {
+			t.Fatalf("SliceConvert2 error: got %v", got)
+		}
+
+		if unsafe.Pointer(unsafe.SliceData(got)) != unsafe.Pointer(unsafe.SliceData(s)) {
+			t.Error("SliceConvert2 error: nil converter should not copy")
+		}
+
+		if len(got) != len(s) || cap(got) != cap(s) {
+			t.Error("SliceConvert2 error: len or cap changed")
+		}
+
+		s[0] = 42
+		if got[0] != 42 {
+			t.Error("SliceConvert2 error: backing array is not shared")
+		}
+	})
+
+	t.Run("empty", func(t *testing.T) {
+		f := func(int, int) (int, bool) { return 0, true }
+
+		if got := wtype.SliceConvert2([]int{}, f); got == nil || len(got) != 0 {
+			t.Errorf("SliceConvert2 error: empty input returned %#v", got)
+		}
+
+		if got := wtype.SliceConvert2[int, int](nil, nil); got != nil {
+			t.Errorf("SliceConvert2 error: nil input with nil converter returned %#v", got)
+		}
+	})
+}
+
 func TestSlicePointConvert(t *testing.T) {
 	slice := []string{"a", "b", "c", "d", "e", "f", "g", "h"}
 	slice2 := wtype.SliceUnPointConvert(wtype.SlicePointConvert(slice))
