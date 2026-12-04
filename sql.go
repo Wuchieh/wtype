@@ -10,10 +10,11 @@ import (
 	"gorm.io/gorm/schema"
 )
 
-// SqlJSON implements sql.Scanner interface
 type (
+	// SqlJSON implements sql.Scanner interface
 	//revive:disable-next-line var-naming
 	SqlJSON json.RawMessage
+	// SQLJSON implements sql.Scanner interface
 	SQLJSON = SqlJSON
 )
 

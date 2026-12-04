@@ -26,6 +26,7 @@ func (s FileSize) String() string {
 	return fmt.Sprintf("%.1f%s", value, units[exp])
 }
 
+// FileSize units.
 const (
 	B  FileSize = 1 << (10 * iota) // 1 B
 	KB                             // 1 KB = 1024 B

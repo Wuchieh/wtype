@@ -4,9 +4,7 @@ import (
 	"time"
 )
 
-// CustomCache
-//
-//	Cache objects with fully customizable functions
+// CustomCache Cache objects with fully customizable functions
 type CustomCache[T any] struct {
 	duration time.Duration
 
