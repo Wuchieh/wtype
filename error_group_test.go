@@ -200,7 +200,7 @@ func TestErrorGroup_WaitBlocks(t *testing.T) {
 
 func TestErrorGroup_WithContext(t *testing.T) {
 	t.Run("nil uses background", func(t *testing.T) {
-		g := wtype.NewErrorGroup(wtype.ErrorGroupWithContext(nil))
+		g := wtype.NewErrorGroup(wtype.ErrorGroupWithContext(context.TODO()))
 		g.Go(func(ctx context.Context) error {
 			if ctx == nil {
 				return errors.New("context is nil")

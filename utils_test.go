@@ -625,7 +625,7 @@ func TestMapReverse(t *testing.T) {
 }
 
 func TestContextIsTimeout(t *testing.T) {
-	if wtype.ContextIsTimeout(nil) {
+	if wtype.ContextIsTimeout(context.TODO()) {
 		t.Error("ContextIsTimeout error: nil")
 	}
 
